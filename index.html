@@ -56,7 +56,7 @@ a.card:active,a.card:hover{transform:translateY(-3px)}
 <script>
 /* ===== CONFIGURAÇÃO =====
  Planilha Google (precisa estar "Qualquer pessoa com o link pode ver").
- Cada aba = um mês. Colunas: Categoria | Descrição | Data | Link do Drive | Link Senado | Link Youtube | Capa (link de foto do Drive)
+ Cada aba = um mês. Colunas: Categoria | Descrição | Data | Link do Drive | Link Senado | Link Youtube | Capa agenda (G) | Capa YouTube (H)
  PARA NOVO ANO/MÊS: crie a aba na planilha e acrescente o nome dela em ABAS. */
 const PLANILHA="1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4";
 const ABAS=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTRUBRO","NOVEMBRO","DEZEMBRO","Página5","EVENTOS - PRIMEIRA SECRETARIA"];
@@ -80,7 +80,7 @@ function render(){
  let h="",mes="";
  L.forEach(a=>{const m=a.dt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
   if(m!=mes){h+=(mes?'</div>':'')+`<div class="mes">${m}</div><div class="grid">`;mes=m}
-  const v=yt(a.youtube||""),c=a.capa||"",img=id(c)?`https://drive.google.com/thumbnail?id=${id(c)}&sz=w600`:/^https?:.*\.(jpe?g|png|webp)/i.test(c)?c:v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:"";
+  const v=yt(a.youtube||""),c=(V?a.capayt:a.capa)||"",img=id(c)?`https://drive.google.com/thumbnail?id=${id(c)}&sz=w600`:/^https?:.*\.(jpe?g|png|webp)/i.test(c)?c:v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:"";
   h+=`<a class="card" href="${V?a.youtube||a.senado:a.link}" target="_blank" rel="noopener"><div class="thumb">
    <div class="d">${a.dt.getDate()}<small>${a.dt.toLocaleDateString('pt-BR',{month:'short'})}</small></div>
    ${img?`<img loading="lazy" src="${img}" onerror="this.remove()">`:""}<span class="tag">${a.categoria}</span>${V?'<span class="play">▶</span>':""}
@@ -89,10 +89,10 @@ function render(){
 
 Promise.all(ABAS.map(n=>fetch(url(n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
  const seen=new Set();
- ts.forEach(t=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa]=r.map(x=>(x||"").trim());
+ ts.forEach(t=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa,capayt]=r.map(x=>(x||"").trim());
   const dt=toDate(data||"");if(!titulo||!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(data)||isNaN(dt))return;
   const k=r.join("|");if(seen.has(k))return;seen.add(k);
-  ALL.push({categoria,titulo,data,link:link||youtube||senado,senado,youtube,capa,dt})}));
+  ALL.push({categoria,titulo,data,link:link||youtube||senado,senado,youtube,capa,capayt,dt})}));
  ALL.sort((a,b)=>a.dt-b.dt);
  [...new Set(ALL.map(a=>a.dt.getFullYear()))].forEach(y=>ano.innerHTML+=`<option>${y}</option>`);
  const cats=[...new Set(ALL.map(a=>a.categoria).filter(Boolean))].sort();
