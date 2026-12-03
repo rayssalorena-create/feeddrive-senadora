@@ -80,7 +80,7 @@ function render(){
  let h="",mes="";
  L.forEach(a=>{const m=a.dt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
   if(m!=mes){h+=(mes?'</div>':'')+`<div class="mes">${m}</div><div class="grid">`;mes=m}
-  const v=yt(a.youtube||""),c=a.capa||"",img=V&&v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:id(c)?`https://drive.google.com/thumbnail?id=${id(c)}&sz=w600`:/^https?:.*\.(jpe?g|png|webp)/i.test(c)?c:v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:"";
+  const v=yt(a.youtube||""),c=a.capa||"",img=id(c)?`https://drive.google.com/thumbnail?id=${id(c)}&sz=w600`:/^https?:.*\.(jpe?g|png|webp)/i.test(c)?c:v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:"";
   h+=`<a class="card" href="${V?a.youtube||a.senado:a.link}" target="_blank" rel="noopener"><div class="thumb">
    <div class="d">${a.dt.getDate()}<small>${a.dt.toLocaleDateString('pt-BR',{month:'short'})}</small></div>
    ${img?`<img loading="lazy" src="${img}" onerror="this.remove()">`:""}<span class="tag">${a.categoria}</span>${V?'<span class="play">▶</span>':""}
