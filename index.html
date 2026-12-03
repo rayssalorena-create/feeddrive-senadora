@@ -59,7 +59,7 @@ a.card:active,a.card:hover{transform:translateY(-3px)}
  Cada aba = um mês. Colunas: Categoria | Descrição | Data | Link do Drive | Link Senado | Link Youtube | Capa agenda (G) | Capa YouTube (H)
  PARA NOVO ANO/MÊS: crie a aba na planilha e acrescente o nome dela em ABAS. */
 /* Uma planilha por ano. Para um ano novo, acrescente o ID da planilha aqui. */
-const PLANILHAS=["1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4" /*2025*/,"1qWwsZQOJCCl9bDYF3XbR_4g0BwW94VXNJrPIrhefHVo" /*2026*/];
+const PLANILHAS={2025:"1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4",2026:"1qWwsZQOJCCl9bDYF3XbR_4g0BwW94VXNJrPIrhefHVo"};
 const ABAS=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTRUBRO","NOVEMBRO","DEZEMBRO","Página5","EVENTOS - PRIMEIRA SECRETARIA"];
 const url=(p,a)=>`https://docs.google.com/spreadsheets/d/${p}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(a)}`;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -88,10 +88,11 @@ function render(){
   </div><div class="info"><b>${a.titulo}</b><p>${a.data}${a.youtube?` · <span onclick="event.preventDefault();open('${a.youtube}')">▶ YouTube</span>`:""}${a.senado?` · <span onclick="event.preventDefault();open('${a.senado}')">🏛 Senado</span>`:""}</p></div></a>`});
  feed.innerHTML=h+'</div>'}
 
-Promise.all(PLANILHAS.flatMap(p=>ABAS.map(n=>[p,n])).map(([p,n])=>fetch(url(p,n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
+const JOBS=Object.entries(PLANILHAS).flatMap(([y,p])=>ABAS.map(n=>[+y,p,n]));
+Promise.all(JOBS.map(([y,p,n])=>fetch(url(p,n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
  const seen=new Set();
- ts.forEach(t=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa,capayt]=r.map(x=>(x||"").trim());
-  const dt=toDate(data||"");if(!titulo||!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(data)||isNaN(dt))return;
+ ts.forEach((t,j)=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa,capayt]=r.map(x=>(x||"").trim());
+  const dt=toDate(data||"");if(!titulo||!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(data)||isNaN(dt)||dt.getFullYear()!=JOBS[j][0])return;
   const k=r.join("|");if(seen.has(k))return;seen.add(k);
   ALL.push({categoria,titulo,data,link:link||youtube||senado,senado,youtube,capa,capayt,dt})}));
  ALL.sort((a,b)=>a.dt-b.dt);
