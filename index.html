@@ -58,9 +58,10 @@ a.card:active,a.card:hover{transform:translateY(-3px)}
  Planilha Google (precisa estar "Qualquer pessoa com o link pode ver").
  Cada aba = um mês. Colunas: Categoria | Descrição | Data | Link do Drive | Link Senado | Link Youtube | Capa agenda (G) | Capa YouTube (H)
  PARA NOVO ANO/MÊS: crie a aba na planilha e acrescente o nome dela em ABAS. */
-const PLANILHA="1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4";
+/* Uma planilha por ano. Para um ano novo, acrescente o ID da planilha aqui. */
+const PLANILHAS=["1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4" /*2025*/,"1qWwsZQOJCCl9bDYF3XbR_4g0BwW94VXNJrPIrhefHVo" /*2026*/];
 const ABAS=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTRUBRO","NOVEMBRO","DEZEMBRO","Página5","EVENTOS - PRIMEIRA SECRETARIA"];
-const url=a=>`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(a)}`;
+const url=(p,a)=>`https://docs.google.com/spreadsheets/d/${p}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(a)}`;
 function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}
  else if(ch=='"')q=true;else if(ch==','){row.push(c);c=""}else if(ch=='\n'){row.push(c);r.push(row);row=[];c=""}else if(ch!='\r')c+=ch}
@@ -87,7 +88,7 @@ function render(){
   </div><div class="info"><b>${a.titulo}</b><p>${a.data}${a.youtube?` · <span onclick="event.preventDefault();open('${a.youtube}')">▶ YouTube</span>`:""}${a.senado?` · <span onclick="event.preventDefault();open('${a.senado}')">🏛 Senado</span>`:""}</p></div></a>`});
  feed.innerHTML=h+'</div>'}
 
-Promise.all(ABAS.map(n=>fetch(url(n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
+Promise.all(PLANILHAS.flatMap(p=>ABAS.map(n=>[p,n])).map(([p,n])=>fetch(url(p,n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
  const seen=new Set();
  ts.forEach(t=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa,capayt]=r.map(x=>(x||"").trim());
   const dt=toDate(data||"");if(!titulo||!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(data)||isNaN(dt))return;
