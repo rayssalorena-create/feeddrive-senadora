@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FeedDrive Senadora Daniella Ribeiro</title>
+<meta name="theme-color" content="#0f2a4a">
+<style>
+:root{--azul:#0f2a4a;--ouro:#d4a637;--bg:#f4f6f9;--card:#fff;--txt:#1b2430;--sub:#6b7686}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{background:var(--azul);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+h1{font-size:1.25rem;font-weight:700}h1 span{color:var(--ouro)}
+.sub{font-size:.8rem;opacity:.8;margin-top:2px}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input,select{border:0;border-radius:10px;padding:10px 12px;font-size:.95rem}
+input{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0}
+.chip{white-space:nowrap;border:1px solid #cfd6e0;background:#fff;border-radius:20px;padding:6px 14px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+main{max-width:1200px;margin:auto;padding:14px 16px 40px}
+.mes{font-weight:700;color:var(--azul);margin:18px 0 10px;text-transform:capitalize;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+a.card{background:var(--card);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 1px 4px #0001;transition:transform .15s}
+a.card:active,a.card:hover{transform:translateY(-3px)}
+.thumb{aspect-ratio:1;background:linear-gradient(135deg,var(--azul),#2f5d8f);display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.thumb .d{font-size:1.6rem;font-weight:800;text-align:center;line-height:1.1}
+.thumb .d small{display:block;font-size:.75rem;font-weight:500;opacity:.8}
+.info{padding:10px}
+.info b{font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info p{font-size:.75rem;color:var(--sub);margin-top:4px}
+.tag{position:absolute;left:8px;bottom:8px;background:#0009;color:#fff;font-size:.7rem;padding:3px 8px;border-radius:8px;z-index:1}
+.info p span{color:var(--azul);font-weight:600}
+.abas{display:flex;background:#fff;border-bottom:1px solid #dde3ea;position:sticky;top:0;z-index:4}
+.abas button{flex:1;border:0;background:none;padding:13px;font-size:.95rem;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer}
+.abas button.on{color:var(--azul);border-color:var(--ouro)}
+.play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:#e00c;color:#fff;font-size:1.4rem;display:flex;align-items:center;justify-content:center;z-index:1}
+.vazio{text-align:center;color:var(--sub);padding:40px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Feed<span>Drive</span> Senadora Daniella Ribeiro</h1>
+  <div class="sub" id="total">Carregando…</div>
+  <div class="bar">
+    <input id="q" placeholder="🔍 Buscar agenda, cidade…">
+    <select id="ano"><option value="">Todos os anos</option></select>
+  </div>
+</header>
+<nav class="abas" id="abas"><button class="on" data-v="agendas">📁 Agendas</button><button data-v="videos">▶ YouTube</button></nav>
+<div class="chips" id="chips"></div>
+<main id="feed"></main>
+
+<script>
+/* ===== CONFIGURAÇÃO =====
+ Planilha Google (precisa estar "Qualquer pessoa com o link pode ver").
+ Cada aba = um mês. Colunas: Categoria | Descrição | Data | Link do Drive | Link Senado | Link Youtube | Capa (link de foto do Drive)
+ PARA NOVO ANO/MÊS: crie a aba na planilha e acrescente o nome dela em ABAS. */
+const PLANILHA="1djpkmS0jarmJwv9ckeASTmldGIOcZer6-HqvzOSY-e4";
+const ABAS=["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTRUBRO","NOVEMBRO","DEZEMBRO","Página5","EVENTOS - PRIMEIRA SECRETARIA"];
+const url=a=>`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(a)}`;
+function csv(t){const r=[];let row=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}
+ else if(ch=='"')q=true;else if(ch==','){row.push(c);c=""}else if(ch=='\n'){row.push(c);r.push(row);row=[];c=""}else if(ch!='\r')c+=ch}
+ if(c||row.length){row.push(c);r.push(row)}return r}
+const yt=u=>(u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)||[])[1];
+const id=u=>(u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/)||[])[1];
+const toDate=s=>{const[d,m,a]=s.split(/[\/\-]/).map(Number);return a?new Date(a<100?2000+a:a,m-1,d):new Date(s)};
+let ALL=[],cat="",view="agendas";
+abas.onclick=e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;[...abas.children].forEach(x=>x.classList.toggle("on",x==b));render();scrollTo(0,0)};
+
+function render(){
+ const q=document.getElementById('q').value.toLowerCase(),ano=document.getElementById('ano').value;
+ const L=ALL.filter(a=>(!ano||a.dt.getFullYear()==ano)&&(!cat||a.categoria==cat)&&(a.titulo+a.categoria).toLowerCase().includes(q)&&(view=='agendas'||a.youtube||a.senado));
+ const V=view=='videos';
+ document.getElementById('total').textContent=L.length+(V?" vídeos":" agendas");
+ if(!L.length){feed.innerHTML=`<div class="vazio">Nenhum${V?' vídeo':'a agenda'} encontrad${V?'o':'a'}</div>`;return}
+ let h="",mes="";
+ L.forEach(a=>{const m=a.dt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  if(m!=mes){h+=(mes?'</div>':'')+`<div class="mes">${m}</div><div class="grid">`;mes=m}
+  const v=yt(a.youtube||""),c=a.capa||"",img=V&&v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:id(c)?`https://drive.google.com/thumbnail?id=${id(c)}&sz=w600`:/^https?:.*\.(jpe?g|png|webp)/i.test(c)?c:v?`https://i.ytimg.com/vi/${v}/hqdefault.jpg`:"";
+  h+=`<a class="card" href="${V?a.youtube||a.senado:a.link}" target="_blank" rel="noopener"><div class="thumb">
+   <div class="d">${a.dt.getDate()}<small>${a.dt.toLocaleDateString('pt-BR',{month:'short'})}</small></div>
+   ${img?`<img loading="lazy" src="${img}" onerror="this.remove()">`:""}<span class="tag">${a.categoria}</span>${V?'<span class="play">▶</span>':""}
+  </div><div class="info"><b>${a.titulo}</b><p>${a.data}${a.youtube?` · <span onclick="event.preventDefault();open('${a.youtube}')">▶ YouTube</span>`:""}${a.senado?` · <span onclick="event.preventDefault();open('${a.senado}')">🏛 Senado</span>`:""}</p></div></a>`});
+ feed.innerHTML=h+'</div>'}
+
+Promise.all(ABAS.map(n=>fetch(url(n)).then(r=>r.ok?r.text():"").catch(()=>""))).then(ts=>{
+ const seen=new Set();
+ ts.forEach(t=>t&&csv(t).forEach(r=>{const[categoria,titulo,data,link,senado,youtube,capa]=r.map(x=>(x||"").trim());
+  const dt=toDate(data||"");if(!titulo||!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(data)||isNaN(dt))return;
+  const k=r.join("|");if(seen.has(k))return;seen.add(k);
+  ALL.push({categoria,titulo,data,link:link||youtube||senado,senado,youtube,capa,dt})}));
+ ALL.sort((a,b)=>a.dt-b.dt);
+ [...new Set(ALL.map(a=>a.dt.getFullYear()))].forEach(y=>ano.innerHTML+=`<option>${y}</option>`);
+ const cats=[...new Set(ALL.map(a=>a.categoria).filter(Boolean))].sort();
+ chips.innerHTML=['Todas',...cats].map((c,i)=>`<span class="chip${i?'':' on'}" data-c="${i?c:''}">${c}</span>`).join('');
+ chips.onclick=e=>{if(!e.target.classList.contains('chip'))return;cat=e.target.dataset.c;[...chips.children].forEach(x=>x.classList.toggle('on',x==e.target));render()};
+ render()}).catch(()=>total.textContent="Erro ao carregar a planilha");
+q.oninput=render;ano.onchange=render;
+</script>
+</body>
+</html>
